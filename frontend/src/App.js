@@ -4,6 +4,7 @@ import ProductList from './components/ProductList';
 import CartDrawer from './components/CartDrawer';
 import AdminForm from './components/AdminForm';
 import AuthPage from './components/AuthPage';
+import OrderTrackingPage from './components/OrderTrackingPage';
 import API_BASE_URL from './config';
 import './App.css';
 
@@ -31,6 +32,7 @@ function App() {
   const [showWishlistOnly, setShowWishlistOnly] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [showAdmin, setShowAdmin] = useState(false);
+  const [lastOrder, setLastOrder] = useState(null);
 
   const fetchProducts = async () => {
     try {
@@ -109,8 +111,7 @@ function App() {
       });
 
       if (response.ok) {
-        setCart([]);
-        return {
+        const createdOrder = {
           orderId,
           items: orderedItems,
           totalAmount,
@@ -124,6 +125,15 @@ function App() {
             minute: '2-digit'
           })
         };
+        setCart([]);
+        setLastOrder(createdOrder);
+        setIsCartOpen(false);
+        setShowAdmin(false);
+        setShowWishlistOnly(false);
+        setShowAuth(false);
+        setActivePage('order-success');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return createdOrder;
       } else {
         alert('Could not place order. Check backend connection.');
         return null;
@@ -189,6 +199,11 @@ function App() {
               setActivePage('shop');
               fetchProducts();
             }}
+          />
+        ) : activePage === 'order-success' ? (
+          <OrderTrackingPage
+            order={lastOrder}
+            onContinueShopping={() => navigateTo('shop', 'All')}
           />
         ) : (
           <ProductList
