@@ -1416,11 +1416,139 @@ body {
   padding: 14px 16px;
 }
 
+.receipt-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.receipt-section-head h4,
 .receipt-items-summary h4 {
   font-size: 0.72rem;
   letter-spacing: 1px;
   color: #666666;
-  margin-bottom: 10px;
+  margin-bottom: 0;
+}
+
+.receipt-count-badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #444444;
+  background: #eaeaea;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.receipt-products-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.receipt-product-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #ffffff;
+  border: 1px solid #ececec;
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.receipt-product-img {
+  width: 56px;
+  height: 56px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: #f3f3f3;
+  flex-shrink: 0;
+}
+
+.receipt-product-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.receipt-product-cat {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #888888;
+}
+
+.receipt-product-name {
+  font-size: 0.84rem;
+  color: #111111;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.receipt-product-qty {
+  font-size: 0.75rem;
+  color: #666666;
+}
+
+.receipt-product-price {
+  font-size: 0.86rem;
+  color: #111111;
+  white-space: nowrap;
+}
+
+.receipt-breakdown {
+  border-top: 1px dashed #dcdcdc;
+  padding-top: 10px;
+}
+
+.free-shipping-tag {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #16a34a;
+}
+
+.order-meta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #e2e8f0;
+  text-align: left;
+}
+
+.order-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.order-meta-item span {
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  color: #777777;
+}
+
+.order-meta-item strong {
+  font-size: 0.78rem;
+  color: #111111;
+}
+
+.order-meta-email {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status-paid-text {
+  color: #16a34a !important;
 }
 
 .receipt-item-line {

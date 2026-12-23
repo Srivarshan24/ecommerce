@@ -110,7 +110,20 @@ function App() {
 
       if (response.ok) {
         setCart([]);
-        return { orderId, items: orderedItems, totalAmount };
+        return {
+          orderId,
+          items: orderedItems,
+          totalAmount,
+          email: user ? user.email : 'guest@shopkart.in',
+          customerName: user ? user.name : 'Valued Customer',
+          placedAt: new Date().toLocaleString('en-IN', {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          })
+        };
       } else {
         alert('Could not place order. Check backend connection.');
         return null;

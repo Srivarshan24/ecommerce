@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
 
+const FALLBACK_IMG =
+  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'><rect width='80' height='80' fill='%231c1c1c'/><rect x='22' y='22' width='16' height='16' rx='3' fill='%23ffffff'/><rect x='42' y='22' width='16' height='16' rx='3' fill='%239ca3af'/><rect x='22' y='42' width='16' height='16' rx='3' fill='%239ca3af'/><rect x='42' y='42' width='16' height='16' rx='3' fill='%23ffffff'/></svg>";
+
 function CartDrawer({ cart, removeFromCart, handleCheckout, setIsCartOpen }) {
   const [orderReceipt, setOrderReceipt] = useState(null);
   const [placing, setPlacing] = useState(false);
@@ -22,11 +25,15 @@ function CartDrawer({ cart, removeFromCart, handleCheckout, setIsCartOpen }) {
     { weekday: 'short', day: 'numeric', month: 'short' }
   );
 
+  const totalQty = orderReceipt
+    ? orderReceipt.items.reduce((sum, item) => sum + item.qty, 0)
+    : 0;
+
   return (
     <div className="cart-overlay">
       <div className="cart-drawer">
         <div className="cart-header">
-          <h2>{orderReceipt ? 'Order Tracking' : 'Shopping Bag'}</h2>
+          <h2>{orderReceipt ? 'Order Confirmation' : 'Shopping Bag'}</h2>
           <button
             className="close-btn"
             onClick={() => {
@@ -39,15 +46,91 @@ function CartDrawer({ cart, removeFromCart, handleCheckout, setIsCartOpen }) {
         </div>
 
         {orderReceipt ? (
-          /* Success Message & Live Order Tracking View */
+          /* Enhanced Order Confirmation & Live Tracking View */
           <div className="order-success-panel">
             <div className="success-banner-card">
               <div className="success-check-circle">✓</div>
               <h3>Order Placed Successfully</h3>
-              <p>Thank you for shopping with ShopKart Studio.</p>
+              <p>
+                Thank you, <strong>{orderReceipt.customerName || 'Valued Customer'}</strong>! Your order is confirmed.
+              </p>
               <span className="order-id-pill">Order ID: {orderReceipt.orderId}</span>
+
+              <div className="order-meta-grid">
+                <div className="order-meta-item">
+                  <span>DATE & TIME</span>
+                  <strong>{orderReceipt.placedAt || 'Just now'}</strong>
+                </div>
+                <div className="order-meta-item">
+                  <span>PAYMENT</span>
+                  <strong className="status-paid-text">● Verified</strong>
+                </div>
+                <div className="order-meta-item">
+                  <span>EMAIL</span>
+                  <strong className="order-meta-email" title={orderReceipt.email}>
+                    {orderReceipt.email || 'guest@shopkart.in'}
+                  </strong>
+                </div>
+                <div className="order-meta-item">
+                  <span>EST. DELIVERY</span>
+                  <strong>{deliveryDate}</strong>
+                </div>
+              </div>
             </div>
 
+            {/* Ordered Products with Images */}
+            <div className="receipt-items-summary">
+              <div className="receipt-section-head">
+                <h4>ITEMS ORDERED ({totalQty})</h4>
+                <span className="receipt-count-badge">
+                  {orderReceipt.items.length}{' '}
+                  {orderReceipt.items.length === 1 ? 'product' : 'products'}
+                </span>
+              </div>
+
+              <div className="receipt-products-list">
+                {orderReceipt.items.map((item) => (
+                  <div key={item._id} className="receipt-product-row">
+                    <img
+                      src={item.image || FALLBACK_IMG}
+                      alt={item.name}
+                      className="receipt-product-img"
+                      onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = FALLBACK_IMG;
+                      }}
+                    />
+                    <div className="receipt-product-meta">
+                      <span className="receipt-product-cat">{item.category || 'Item'}</span>
+                      <strong className="receipt-product-name">{item.name}</strong>
+                      <span className="receipt-product-qty">
+                        ₹{Number(item.price).toLocaleString('en-IN')} × {item.qty}
+                      </span>
+                    </div>
+                    <strong className="receipt-product-price">
+                      ₹{(item.price * item.qty).toLocaleString('en-IN')}
+                    </strong>
+                  </div>
+                ))}
+              </div>
+
+              <div className="receipt-breakdown">
+                <div className="receipt-item-line">
+                  <span>Subtotal</span>
+                  <span>₹{orderReceipt.totalAmount.toLocaleString('en-IN')}</span>
+                </div>
+                <div className="receipt-item-line">
+                  <span>Express Shipping</span>
+                  <span className="free-shipping-tag">FREE</span>
+                </div>
+                <div className="receipt-total-line">
+                  <span>Total Paid</span>
+                  <strong>₹{orderReceipt.totalAmount.toLocaleString('en-IN')}.00</strong>
+                </div>
+              </div>
+            </div>
+
+            {/* Live Shipment Status Timeline */}
             <div className="tracking-card">
               <div className="tracking-header-row">
                 <span>LIVE SHIPMENT STATUS</span>
@@ -89,22 +172,6 @@ function CartDrawer({ cart, removeFromCart, handleCheckout, setIsCartOpen }) {
               </div>
             </div>
 
-            <div className="receipt-items-summary">
-              <h4>ITEMS ORDERED ({orderReceipt.items.length})</h4>
-              {orderReceipt.items.map((item) => (
-                <div key={item._id} className="receipt-item-line">
-                  <span>
-                    {item.name} × {item.qty}
-                  </span>
-                  <strong>₹{(item.price * item.qty).toLocaleString('en-IN')}</strong>
-                </div>
-              ))}
-              <div className="receipt-total-line">
-                <span>Total Paid</span>
-                <strong>₹{orderReceipt.totalAmount.toLocaleString('en-IN')}</strong>
-              </div>
-            </div>
-
             <button
               className="checkout-btn"
               onClick={() => {
@@ -124,7 +191,14 @@ function CartDrawer({ cart, removeFromCart, handleCheckout, setIsCartOpen }) {
               ) : (
                 cart.map((item) => (
                   <div key={item._id} className="cart-item">
-                    <img src={item.image} alt={item.name} />
+                    <img
+                      src={item.image || FALLBACK_IMG}
+                      alt={item.name}
+                      onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = FALLBACK_IMG;
+                      }}
+                    />
                     <div className="cart-item-details">
                       <h4>{item.name}</h4>
                       <p>
